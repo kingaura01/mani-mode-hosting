@@ -14,6 +14,7 @@ const INDEX_FILE = path.join(DATA_DIR, "sites.json");
 fs.mkdirSync(SITES_DIR, { recursive: true });
 
 const MAX_HTML_BYTES = 2 * 1024 * 1024; // 2 MB per site
+const MAX_SITES = 1000; // storage abuse cap
 const NAME_RE = /^[a-z0-9][a-z0-9-]{2,30}$/;
 const RESERVED = new Set([
   "admin", "api", "s", "www", "mail", "support", "help", "login", "signup",
@@ -38,6 +39,46 @@ function hashKey(key) {
   return crypto.createHash("sha256").update(String(key)).digest("hex");
 }
 
+app.disable("x-powered-by");
+app.set("trust proxy", 1); // Railway sits behind a proxy - needed for per-IP limits
+
+// ---- Security: rate limiting (per IP, in-memory) ---------------------------
+// Stops bulk scraping, deploy spam and edit-key brute force.
+function makeLimiter(max, windowMs, message) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const now = Date.now();
+    const ip = req.ip || "unknown";
+    const rec = hits.get(ip);
+    if (!rec || now - rec.start > windowMs) {
+      hits.set(ip, { start: now, count: 1 });
+      return next();
+    }
+    rec.count += 1;
+    if (rec.count > max) {
+      return res.status(429).json({ status: false, error: message || "Too many requests. Please slow down and try again later." });
+    }
+    return next();
+  };
+}
+const deployLimiter = makeLimiter(15, 60 * 60 * 1000, "Deploy limit reached for now (15 per hour). Please try again later.");
+const checkLimiter = makeLimiter(60, 60 * 1000, "Too many checks. Please slow down.");
+const apiLimiter = makeLimiter(300, 60 * 1000);
+
+// ---- Security headers on the app's own pages/API (not on hosted sites) -----
+app.use((req, res, next) => {
+  if (!req.path.startsWith("/s/")) {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+  }
+  if (req.path.startsWith("/api/")) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+  next();
+});
+app.use("/api", apiLimiter);
+
 app.use(express.json({ limit: "3mb" }));
 
 // The hosting homepage lives at the repo root as index.html (flat layout,
@@ -51,7 +92,7 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", service: SERVICE, version: "1.0.0", developer: DEVELOPER });
 });
 
-app.get("/api/check", (req, res) => {
+app.get("/api/check", checkLimiter, (req, res) => {
   const name = String(req.query.name || "").toLowerCase().trim();
   if (!NAME_RE.test(name)) {
     return res.json({ ok: false, available: false, reason: "Name must be 3-31 characters: lowercase letters, numbers and dashes, starting with a letter or number." });
@@ -64,7 +105,7 @@ app.get("/api/check", (req, res) => {
   return res.json({ ok: true, available: !taken, reason: taken ? "This name is already deployed. If it is yours, deploy again with your edit key to update it." : "Name is available." });
 });
 
-app.post("/api/deploy", (req, res) => {
+app.post("/api/deploy", deployLimiter, (req, res) => {
   const name = String((req.body && req.body.name) || "").toLowerCase().trim();
   const html = req.body && req.body.html;
   const editKey = (req.body && req.body.editKey) || "";
@@ -85,6 +126,10 @@ app.post("/api/deploy", (req, res) => {
   const idx = loadIndex();
   const existing = idx[name];
   let newKey = null;
+
+  if (!existing && Object.keys(idx).length >= MAX_SITES) {
+    return res.status(503).json({ status: false, error: "Hosting storage is full right now. Please try again later." });
+  }
 
   if (existing) {
     // Updating an existing site requires its edit key.
@@ -116,12 +161,15 @@ app.post("/api/deploy", (req, res) => {
 });
 
 app.get("/api/sites", (req, res) => {
+  // Public list is deliberately minimal: only the latest few site names and
+  // dates - no sizes or other metadata - so the full catalog cannot be
+  // harvested in one call.
   const idx = loadIndex();
   const sites = Object.entries(idx)
-    .map(([name, v]) => ({ name, url: `/s/${name}`, updatedAt: v.updatedAt, size: v.size }))
+    .map(([name, v]) => ({ name, url: `/s/${name}`, updatedAt: v.updatedAt }))
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-    .slice(0, 24);
-  res.json({ status: true, Developer: DEVELOPER, count: sites.length, sites });
+    .slice(0, 8);
+  res.json({ status: true, Developer: DEVELOPER, sites });
 });
 
 app.get("/s/:name", (req, res) => {

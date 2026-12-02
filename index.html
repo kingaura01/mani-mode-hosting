@@ -223,7 +223,7 @@ async function loadRecent() {
     const d = await r.json();
     const box = $("recentSites");
     if (!d.sites || !d.sites.length) { box.innerHTML = '<div class="hint">No sites deployed yet. Be the first!</div>'; return; }
-    box.innerHTML = d.sites.map(s => `<div class="site"><a href="${s.url}" target="_blank" rel="noopener">/s/${s.name}</a><div class="meta">${new Date(s.updatedAt).toLocaleString()} · ${(s.size/1024).toFixed(1)} KB</div></div>`).join("");
+    box.innerHTML = d.sites.map(s => `<div class="site"><a href="${s.url}" target="_blank" rel="noopener">/s/${s.name}</a><div class="meta">${new Date(s.updatedAt).toLocaleString()}</div></div>`).join("");
   } catch { $("recentSites").innerHTML = '<div class="hint">Could not load.</div>'; }
 }
 loadRecent();
