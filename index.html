@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANI MODE HOSTING — Instant Deploy</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#0b0f17; color:#e5e7eb; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+  header { text-align:center; margin-bottom: 26px; }
+  .logo { font-size: 34px; font-weight: 800; letter-spacing: .5px; }
+  .logo .grad { background: linear-gradient(90deg,#38bdf8,#a78bfa); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tag { color:#94a3b8; margin-top:6px; font-size:15px; }
+  .badge { display:inline-block; margin-top:10px; font-size:12px; font-weight:700; color:#0b0f17; background:linear-gradient(90deg,#38bdf8,#a78bfa); padding:4px 12px; border-radius:999px; }
+  .card { background:#111827; border:1px solid #1f2937; border-radius:16px; padding:20px; margin-bottom:18px; }
+  .steps { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+  .step { font-size:13px; color:#cbd5e1; background:#111827; border:1px solid #1f2937; padding:7px 13px; border-radius:999px; }
+  .step b { color:#38bdf8; }
+  label { display:block; font-size:13px; font-weight:700; color:#cbd5e1; margin:14px 0 7px; text-transform:uppercase; letter-spacing:.4px; }
+  label:first-child { margin-top:0; }
+  textarea { width:100%; min-height:220px; resize:vertical; background:#0b0f17; color:#d1fae5; border:1px solid #1f2937; border-radius:12px; padding:13px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; line-height:1.55; }
+  input[type=text] { width:100%; background:#0b0f17; color:#fff; border:1px solid #1f2937; border-radius:12px; padding:12px 13px; font-size:15px; }
+  textarea:focus, input:focus { outline:2px solid #38bdf8; outline-offset:0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn { appearance:none; border:0; cursor:pointer; font-weight:700; border-radius:12px; padding:12px 18px; font-size:14px; background:#1f2937; color:#e5e7eb; }
+  .btn:hover { background:#273449; }
+  .btn.primary { width:100%; padding:15px; font-size:16px; color:#fff; background:linear-gradient(90deg,#2563eb,#7c3aed); margin-top:18px; }
+  .btn.primary:disabled { opacity:.55; cursor:wait; }
+  .hint { font-size:12.5px; color:#94a3b8; margin-top:6px; min-height:16px; }
+  .hint.ok { color:#34d399; } .hint.bad { color:#f87171; }
+  .success { display:none; border-color:#065f46; background:#0d1f1a; }
+  .success h3 { margin:0 0 8px; color:#34d399; }
+  .urlbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .urlbox input { flex:1; min-width:220px; }
+  .keybox { margin-top:12px; background:#0b0f17; border:1px dashed #7c3aed; border-radius:12px; padding:12px; font-size:13.5px; }
+  .keybox code { color:#c4b5fd; font-size:15px; }
+  .err { display:none; border-color:#7f1d1d; background:#220f0f; color:#fca5a5; font-size:14px; }
+  .sites { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+  .site { background:#0b0f17; border:1px solid #1f2937; border-radius:12px; padding:12px; }
+  .site a { color:#38bdf8; font-weight:700; text-decoration:none; word-break:break-all; }
+  .site .meta { color:#64748b; font-size:12px; margin-top:4px; }
+  footer { text-align:center; color:#64748b; font-size:13px; margin-top:26px; }
+  footer b { color:#94a3b8; }
+  select { background:#0b0f17; color:#e5e7eb; border:1px solid #1f2937; border-radius:12px; padding:11px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">MANI MODE <span class="grad">HOSTING</span></div>
+    <div class="tag">The fastest way to deploy HTML. Paste your code, choose a file, and get a live URL instantly.</div>
+    <div class="badge">FREE HOSTING</div>
+  </header>
+
+  <div class="steps">
+    <div class="step"><b>1</b> Upload HTML</div>
+    <div class="step"><b>2</b> Set Name</div>
+    <div class="step"><b>3</b> Deploy Instantly</div>
+  </div>
+
+  <div class="card">
+    <label for="code">Your HTML code</label>
+    <textarea id="code" placeholder="Paste your HTML code here..."></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="browseBtn" type="button">Browse .html file</button>
+      <input type="file" id="file" accept=".html,.htm" hidden>
+      <span class="hint" id="fileName">No file chosen</span>
+      <span style="flex:1"></span>
+      <select id="templateSel">
+        <option value="">Choose templates</option>
+        <option value="coming">Coming Soon</option>
+        <option value="links">Link Page</option>
+        <option value="portfolio">Portfolio</option>
+      </select>
+    </div>
+
+    <label for="sitename">Site Name / ID</label>
+    <input type="text" id="sitename" placeholder="my-awesome-site" autocomplete="off" spellcheck="false">
+    <div class="hint" id="nameHint">3-31 characters: lowercase letters, numbers and dashes. Your site will live at /s/your-name</div>
+
+    <div id="keyRow" style="display:none">
+      <label for="editkey">Edit key (only to update an existing site)</label>
+      <input type="text" id="editkey" placeholder="Paste your edit key" autocomplete="off" spellcheck="false">
+    </div>
+
+    <button class="btn primary" id="deployBtn" type="button">DEPLOY</button>
+  </div>
+
+  <div class="card err" id="errBox"></div>
+
+  <div class="card success" id="successBox">
+    <h3>Deployment Successful!</h3>
+    <div class="urlbox">
+      <input type="text" id="liveUrl" readonly>
+      <button class="btn" id="copyBtn" type="button">COPY URL</button>
+      <a class="btn" id="visitBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none">VISIT SITE</a>
+    </div>
+    <div class="keybox" id="keyBox" style="display:none">
+      Your <b>edit key</b>: <code id="editKeyText"></code><br>
+      Save it! You will need this key to update this site later. (It is also saved in this browser for this site name.)
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Recent Uploads</label>
+    <div class="sites" id="recentSites"><div class="hint">Loading...</div></div>
+  </div>
+
+  <footer>© 2026 <b>MANI MODE HOSTING</b> · Developed by <b>Mani Mode</b> · Free and fast</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const codeEl = $("code"), nameEl = $("sitename"), hintEl = $("nameHint");
+
+const TEMPLATES = {
+  coming: `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coming Soon</title>
+<style>body{font-family:system-ui;background:#0b0f17;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;text-align:center}h1{font-size:44px;margin:0}p{color:#94a3b8}</style>
+</head><body><div><h1>Coming Soon</h1><p>Something amazing is on the way. Stay tuned!</p></div></body></html>`,
+  links: `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Links</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.box{width:min(420px,90vw);text-align:center}a{display:block;background:#1e293b;color:#fff;text-decoration:none;padding:14px;border-radius:12px;margin:10px 0;font-weight:700}a:hover{background:#334155}h1{margin-bottom:4px}p{color:#94a3b8}</style>
+</head><body><div class="box"><h1>@YourName</h1><p>All my links in one place</p>
+<a href="https://youtube.com">YouTube</a>
+<a href="https://tiktok.com">TikTok</a>
+<a href="https://instagram.com">Instagram</a>
+<a href="https://wa.me/923000000000">WhatsApp</a>
+</div></body></html>`,
+  portfolio: `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Portfolio</title>
+<style>body{font-family:system-ui;background:#fafafa;color:#111;margin:0}.hero{background:#111;color:#fff;padding:70px 20px;text-align:center}.wrap{max-width:760px;margin:0 auto;padding:24px 20px}.card{border:1px solid #e5e7eb;border-radius:14px;padding:18px;margin:14px 0}h1{font-size:40px;margin:0 0 8px}</style>
+</head><body><div class="hero"><h1>Your Name</h1><p>Developer · Creator · Designer</p></div>
+<div class="wrap"><h2>My Work</h2>
+<div class="card"><h3>Project One</h3><p>Short description of your project.</p></div>
+<div class="card"><h3>Project Two</h3><p>Short description of your project.</p></div>
+<h2>Contact</h2><p>Email: you@example.com</p></div></body></html>`
+};
+
+$("templateSel").addEventListener("change", (e) => {
+  const t = TEMPLATES[e.target.value];
+  if (t) codeEl.value = t;
+  e.target.value = "";
+});
+
+$("browseBtn").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("fileName").textContent = f.name;
+  const r = new FileReader();
+  r.onload = () => { codeEl.value = String(r.result || ""); };
+  r.readAsText(f);
+});
+
+let checkTimer = null;
+nameEl.addEventListener("input", () => {
+  const name = nameEl.value.toLowerCase().trim();
+  nameEl.value = name;
+  clearTimeout(checkTimer);
+  if (!name) { hintEl.className = "hint"; hintEl.textContent = "3-31 characters: lowercase letters, numbers and dashes. Your site will live at /s/your-name"; $("keyRow").style.display = "none"; return; }
+  checkTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/check?name=" + encodeURIComponent(name));
+      const d = await r.json();
+      hintEl.textContent = d.reason || "";
+      hintEl.className = "hint " + (d.available ? "ok" : "bad");
+      $("keyRow").style.display = d.available ? "none" : "block";
+      const saved = localStorage.getItem("mmh_key_" + name);
+      if (saved) $("editkey").value = saved;
+    } catch { /* ignore */ }
+  }, 350);
+});
+
+$("deployBtn").addEventListener("click", async () => {
+  const btn = $("deployBtn");
+  const err = $("errBox"), ok = $("successBox");
+  err.style.display = "none"; ok.style.display = "none";
+  const name = nameEl.value.toLowerCase().trim();
+  const html = codeEl.value;
+  if (!html.trim()) { err.textContent = "Please paste HTML code or choose an .html file first."; err.style.display = "block"; return; }
+  btn.disabled = true; btn.textContent = "Launching to Servers...";
+  try {
+    const r = await fetch("/api/deploy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, html, editKey: $("editkey").value.trim() })
+    });
+    const d = await r.json();
+    if (!d.status) throw new Error(d.error || "Deploy failed.");
+    const full = location.origin + d.url;
+    $("liveUrl").value = full;
+    $("visitBtn").href = d.url;
+    if (d.editKey) {
+      $("keyBox").style.display = "block";
+      $("editKeyText").textContent = d.editKey;
+      localStorage.setItem("mmh_key_" + name, d.editKey);
+    } else {
+      $("keyBox").style.display = "none";
+    }
+    ok.style.display = "block";
+    loadRecent();
+    ok.scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (e) {
+    err.textContent = e.message;
+    err.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "DEPLOY";
+  }
+});
+
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("liveUrl").value); $("copyBtn").textContent = "COPIED!"; setTimeout(() => $("copyBtn").textContent = "COPY URL", 1500); } catch {}
+});
+
+async function loadRecent() {
+  try {
+    const r = await fetch("/api/sites");
+    const d = await r.json();
+    const box = $("recentSites");
+    if (!d.sites || !d.sites.length) { box.innerHTML = '<div class="hint">No sites deployed yet. Be the first!</div>'; return; }
+    box.innerHTML = d.sites.map(s => `<div class="site"><a href="${s.url}" target="_blank" rel="noopener">/s/${s.name}</a><div class="meta">${new Date(s.updatedAt).toLocaleString()} · ${(s.size/1024).toFixed(1)} KB</div></div>`).join("");
+  } catch { $("recentSites").innerHTML = '<div class="hint">Could not load.</div>'; }
+}
+loadRecent();
+</script>
+</body>
+</html>
