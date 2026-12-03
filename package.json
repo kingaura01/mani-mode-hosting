@@ -1,1 +1,17 @@
-{"dependencies":{"express":"^4.19.2"},"description":"Mani Mode Hosting - instant HTML deploy hosting. Paste code or upload an .html file, set a site name, get a live URL.","developer":"Mani Mode","engines":{"node":">=18"},"main":"index.js","name":"mani-mode-hosting","scripts":{"start":"node index.js"},"version":"1.0.0"}
+{
+  "dependencies": {
+    "express": "^4.19.2",
+    "@vercel/blob": "^0.27.0"
+  },
+  "description": "Mani Mode Hosting - instant HTML deploy hosting. Paste code or upload an .html file, set a site name, get a live URL.",
+  "developer": "Mani Mode",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "index.js",
+  "name": "mani-mode-hosting",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "version": "2.0.0"
+}

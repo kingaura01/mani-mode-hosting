@@ -8,11 +8,6 @@ const PORT = process.env.PORT || 3000;
 const DEVELOPER = "Mani Mode";
 const SERVICE = "mani-mode-hosting";
 
-const DATA_DIR = path.join(__dirname, "data");
-const SITES_DIR = path.join(DATA_DIR, "sites");
-const INDEX_FILE = path.join(DATA_DIR, "sites.json");
-fs.mkdirSync(SITES_DIR, { recursive: true });
-
 const MAX_HTML_BYTES = 2 * 1024 * 1024; // 2 MB per site
 const MAX_SITES = 1000; // storage abuse cap
 const NAME_RE = /^[a-z0-9][a-z0-9-]{2,30}$/;
@@ -22,28 +17,111 @@ const RESERVED = new Set([
   "undefined", "health", "sites", "deploy", "static", "public", "assets",
 ]);
 
-function loadIndex() {
-  try {
-    return JSON.parse(fs.readFileSync(INDEX_FILE, "utf8"));
-  } catch {
-    return {};
-  }
-}
-function saveIndex(idx) {
-  fs.writeFileSync(INDEX_FILE, JSON.stringify(idx, null, 2));
-}
-function siteFile(name) {
-  return path.join(SITES_DIR, `${name}.html`);
-}
 function hashKey(key) {
   return crypto.createHash("sha256").update(String(key)).digest("hex");
 }
 
+/* ------------------------------- Storage ---------------------------------
+   Two backends behind one async interface:
+   - Vercel Blob (when BLOB_READ_WRITE_TOKEN is set): sites survive
+     serverless restarts — this is what makes the hosting work on Vercel.
+   - Local disk (fallback): the original behaviour for Railway / local runs.
+   ------------------------------------------------------------------------- */
+const USE_BLOB = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+let blob = null;
+if (USE_BLOB) {
+  blob = require("@vercel/blob");
+}
+
+const DATA_DIR = path.join(__dirname, "data");
+const SITES_DIR = path.join(DATA_DIR, "sites");
+const INDEX_FILE = path.join(DATA_DIR, "sites.json");
+if (!USE_BLOB) fs.mkdirSync(SITES_DIR, { recursive: true });
+
+function siteFile(name) {
+  return path.join(SITES_DIR, `${name}.html`);
+}
+
+const META_PATH = "meta/sites.json";
+const sitePath = (name) => `sites/${name}.html`;
+
+const store = {
+  async getIndex() {
+    if (!USE_BLOB) {
+      try {
+        return JSON.parse(fs.readFileSync(INDEX_FILE, "utf8"));
+      } catch {
+        return {};
+      }
+    }
+    try {
+      const info = await blob.head(META_PATH);
+      if (!info) return {};
+      // Cache-busting query so an update is never hidden by the blob CDN.
+      const r = await fetch(`${info.url}?t=${Date.now()}`);
+      if (!r.ok) return {};
+      return await r.json();
+    } catch {
+      return {};
+    }
+  },
+  async saveIndex(idx) {
+    if (!USE_BLOB) {
+      fs.writeFileSync(INDEX_FILE, JSON.stringify(idx, null, 2));
+      return;
+    }
+    await blob.put(META_PATH, JSON.stringify(idx), {
+      access: "public",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 60,
+    });
+  },
+  async getSite(name, versionTag) {
+    if (!USE_BLOB) {
+      try {
+        return fs.readFileSync(siteFile(name), "utf8");
+      } catch {
+        return null;
+      }
+    }
+    try {
+      const info = await blob.head(sitePath(name));
+      if (!info) return null;
+      // versionTag = the site's updatedAt from the index, so each update
+      // gets a fresh URL and the CDN can never serve the previous version.
+      const bust = versionTag ? `?v=${encodeURIComponent(versionTag)}` : `?t=${Date.now()}`;
+      const r = await fetch(info.url + bust);
+      if (!r.ok) return null;
+      return await r.text();
+    } catch {
+      return null;
+    }
+  },
+  async putSite(name, html) {
+    if (!USE_BLOB) {
+      fs.writeFileSync(siteFile(name), html, "utf8");
+      return;
+    }
+    await blob.put(sitePath(name), html, {
+      access: "public",
+      contentType: "text/html; charset=utf-8",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      cacheControlMaxAge: 60,
+    });
+  },
+};
+
+/* ------------------------------ App setup -------------------------------- */
 app.disable("x-powered-by");
-app.set("trust proxy", 1); // Railway sits behind a proxy - needed for per-IP limits
+app.set("trust proxy", 1); // hosts sit behind a proxy - needed for per-IP limits
 
 // ---- Security: rate limiting (per IP, in-memory) ---------------------------
-// Stops bulk scraping, deploy spam and edit-key brute force.
+// Stops bulk scraping, deploy spam and edit-key brute force. On serverless
+// this is per-instance, so it is a speed bump, not a hard wall — the hard
+// protections are the edit key, the size cap and the site-count cap.
 function makeLimiter(max, windowMs, message) {
   const hits = new Map();
   return (req, res, next) => {
@@ -89,10 +167,10 @@ app.get("/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", service: SERVICE, version: "1.0.0", developer: DEVELOPER });
+  res.json({ status: "ok", service: SERVICE, version: "2.0.0", developer: DEVELOPER, storage: USE_BLOB ? "database" : "disk" });
 });
 
-app.get("/api/check", checkLimiter, (req, res) => {
+app.get("/api/check", checkLimiter, async (req, res) => {
   const name = String(req.query.name || "").toLowerCase().trim();
   if (!NAME_RE.test(name)) {
     return res.json({ ok: false, available: false, reason: "Name must be 3-31 characters: lowercase letters, numbers and dashes, starting with a letter or number." });
@@ -100,12 +178,12 @@ app.get("/api/check", checkLimiter, (req, res) => {
   if (RESERVED.has(name)) {
     return res.json({ ok: false, available: false, reason: "This name is reserved. Please choose another." });
   }
-  const idx = loadIndex();
+  const idx = await store.getIndex();
   const taken = Boolean(idx[name]);
   return res.json({ ok: true, available: !taken, reason: taken ? "This name is already deployed. If it is yours, deploy again with your edit key to update it." : "Name is available." });
 });
 
-app.post("/api/deploy", deployLimiter, (req, res) => {
+app.post("/api/deploy", deployLimiter, async (req, res) => {
   const name = String((req.body && req.body.name) || "").toLowerCase().trim();
   const html = req.body && req.body.html;
   const editKey = (req.body && req.body.editKey) || "";
@@ -123,48 +201,52 @@ app.post("/api/deploy", deployLimiter, (req, res) => {
     return res.status(413).json({ status: false, error: "HTML is too large. Maximum size is 2 MB." });
   }
 
-  const idx = loadIndex();
-  const existing = idx[name];
-  let newKey = null;
+  try {
+    const idx = await store.getIndex();
+    const existing = idx[name];
+    let newKey = null;
 
-  if (!existing && Object.keys(idx).length >= MAX_SITES) {
-    return res.status(503).json({ status: false, error: "Hosting storage is full right now. Please try again later." });
-  }
-
-  if (existing) {
-    // Updating an existing site requires its edit key.
-    if (!editKey || hashKey(editKey) !== existing.keyHash) {
-      return res.status(403).json({ status: false, error: "This site already exists. To update it, provide the edit key you received when it was first deployed.", needsKey: true });
+    if (!existing && Object.keys(idx).length >= MAX_SITES) {
+      return res.status(503).json({ status: false, error: "Hosting storage is full right now. Please try again later." });
     }
-  } else {
-    newKey = crypto.randomBytes(9).toString("base64url"); // shown once to the creator
+
+    if (existing) {
+      // Updating an existing site requires its edit key.
+      if (!editKey || hashKey(editKey) !== existing.keyHash) {
+        return res.status(403).json({ status: false, error: "This site already exists. To update it, provide the edit key you received when it was first deployed.", needsKey: true });
+      }
+    } else {
+      newKey = crypto.randomBytes(9).toString("base64url"); // shown once to the creator
+    }
+
+    await store.putSite(name, html);
+    idx[name] = {
+      createdAt: existing ? existing.createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      size: Buffer.byteLength(html, "utf8"),
+      keyHash: existing ? existing.keyHash : hashKey(newKey),
+    };
+    await store.saveIndex(idx);
+
+    return res.json({
+      status: true,
+      Developer: DEVELOPER,
+      name,
+      url: `/s/${name}`,
+      updated: Boolean(existing),
+      editKey: newKey, // null on updates; shown once on first deploy
+      message: existing ? "Site updated successfully." : "Deployment successful! Save your edit key - you will need it to update this site later.",
+    });
+  } catch (e) {
+    return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
   }
-
-  fs.writeFileSync(siteFile(name), html, "utf8");
-  idx[name] = {
-    createdAt: existing ? existing.createdAt : new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    size: Buffer.byteLength(html, "utf8"),
-    keyHash: existing ? existing.keyHash : hashKey(newKey),
-  };
-  saveIndex(idx);
-
-  return res.json({
-    status: true,
-    Developer: DEVELOPER,
-    name,
-    url: `/s/${name}`,
-    updated: Boolean(existing),
-    editKey: newKey, // null on updates; shown once on first deploy
-    message: existing ? "Site updated successfully." : "Deployment successful! Save your edit key - you will need it to update this site later.",
-  });
 });
 
-app.get("/api/sites", (req, res) => {
+app.get("/api/sites", async (req, res) => {
   // Public list is deliberately minimal: only the latest few site names and
   // dates - no sizes or other metadata - so the full catalog cannot be
   // harvested in one call.
-  const idx = loadIndex();
+  const idx = await store.getIndex();
   const sites = Object.entries(idx)
     .map(([name, v]) => ({ name, url: `/s/${name}`, updatedAt: v.updatedAt }))
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
@@ -172,14 +254,25 @@ app.get("/api/sites", (req, res) => {
   res.json({ status: true, Developer: DEVELOPER, sites });
 });
 
-app.get("/s/:name", (req, res) => {
+app.get("/s/:name", async (req, res) => {
   const name = String(req.params.name || "").toLowerCase();
-  if (!NAME_RE.test(name) || !fs.existsSync(siteFile(name))) {
-    return res.status(404).send(`<!doctype html><html><head><meta charset="utf-8"><title>Site not found - Mani Mode Hosting</title><style>body{font-family:system-ui;background:#0b0f17;color:#e5e7eb;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.box{text-align:center}a{color:#38bdf8}</style></head><body><div class="box"><h1>404 - Site not found</h1><p>No site named <b>${name.replace(/</g, "&lt;")}</b> is deployed here.</p><p><a href="/">Deploy it on Mani Mode Hosting</a></p></div></body></html>`);
-  }
-  res.type("html").send(fs.readFileSync(siteFile(name), "utf8"));
+  const notFound = () =>
+    res.status(404).send(`<!doctype html><html><head><meta charset="utf-8"><title>Site not found - Mani Mode Hosting</title><style>body{font-family:system-ui;background:#0b0f17;color:#e5e7eb;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.box{text-align:center}a{color:#38bdf8}</style></head><body><div class="box"><h1>404 - Site not found</h1><p>No site named <b>${name.replace(/</g, "&lt;")}</b> is deployed here.</p><p><a href="/">Deploy it on Mani Mode Hosting</a></p></div></body></html>`);
+  if (!NAME_RE.test(name)) return notFound();
+  const idx = await store.getIndex();
+  const meta = idx[name];
+  if (!meta) return notFound();
+  const html = await store.getSite(name, meta.updatedAt);
+  if (html == null) return notFound();
+  res.type("html").send(html);
 });
 
-app.listen(PORT, () => {
-  console.log(`${SERVICE} listening on port ${PORT} (Developer: ${DEVELOPER})`);
-});
+// On Vercel the app is used as a serverless function (no listen);
+// locally and on Railway it listens as a normal server.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`${SERVICE} listening on port ${PORT} (Developer: ${DEVELOPER}, storage: ${USE_BLOB ? "database" : "disk"})`);
+  });
+}
+
+module.exports = app;
