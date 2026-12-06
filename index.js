@@ -202,7 +202,7 @@ app.get("/health", (req, res) => {
 // ---- SEO: robots.txt + sitemap.xml for the MANI MINI CITY pages ----------
 // The game's canonical home is play.manimode.site (same Vercel project).
 const CANONICAL_ORIGIN = "https://play.manimode.site";
-const SITEMAP_URLS = ["/s/mani-gta", "/s/mani-gta-play"];
+const SITEMAP_URLS = ["/s/mani-gta", "/s/mani-gta-play", "/s/rana-suleman"];
 
 app.get("/robots.txt", (req, res) => {
   res.type("text/plain").send(
