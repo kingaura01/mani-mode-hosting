@@ -170,6 +170,27 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", service: SERVICE, version: "2.0.0", developer: DEVELOPER, storage: USE_BLOB ? "database" : "disk" });
 });
 
+// ---- SEO: robots.txt + sitemap.xml for the MANI MINI CITY pages ----------
+// The game's canonical home is play.manimode.site (same Vercel project).
+const CANONICAL_ORIGIN = "https://play.manimode.site";
+const SITEMAP_URLS = ["/s/mani-gta", "/s/mani-gta-play"];
+
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send(
+    `User-agent: *\nAllow: /\n\nSitemap: ${CANONICAL_ORIGIN}/sitemap.xml\n`
+  );
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  const lastmod = "2026-12-06";
+  const items = SITEMAP_URLS.map(
+    (u) => `  <url>\n    <loc>${CANONICAL_ORIGIN}${u}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`
+  ).join("\n");
+  res.type("application/xml").send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</urlset>\n`
+  );
+});
+
 app.get("/api/check", checkLimiter, async (req, res) => {
   const name = String(req.query.name || "").toLowerCase().trim();
   if (!NAME_RE.test(name)) {
