@@ -159,10 +159,39 @@ app.use("/api", apiLimiter);
 
 app.use(express.json({ limit: "3mb" }));
 
+// Shared hosted-site lookup: the exact storage path /s/<name> uses
+// (index lookup -> per-site fetch with the updatedAt version tag).
+// Returns true when the site was served, false when it does not exist.
+async function sendHostedSite(res, name) {
+  const idx = await store.getIndex();
+  const meta = idx[name];
+  if (!meta) return false;
+  const html = await store.getSite(name, meta.updatedAt);
+  if (html == null) return false;
+  res.type("html").send(html);
+  return true;
+}
+
 // The hosting homepage lives at the repo root as index.html (flat layout,
 // same as the Mani Mode API repo). Served explicitly - no static folder,
 // so the server code itself is never exposed.
-app.get("/", (req, res) => {
+// Exception: on the game's own domain (play.manimode.site) the root IS the
+// game landing page - the hosted "mani-gta" site, served with the same
+// lookup and header treatment as /s/mani-gta. Every other host keeps the
+// hosting homepage, and every other path on play.manimode.site is untouched.
+const GAME_DOMAIN = "play.manimode.site";
+const GAME_LANDING_SITE = "mani-gta";
+
+app.get("/", async (req, res) => {
+  if (String(req.hostname || "").toLowerCase() === GAME_DOMAIN) {
+    // Match /s/ serving exactly: the app-page security headers above are
+    // not applied to hosted sites.
+    res.removeHeader("X-Content-Type-Options");
+    res.removeHeader("X-Frame-Options");
+    res.removeHeader("Referrer-Policy");
+    if (await sendHostedSite(res, GAME_LANDING_SITE)) return;
+    // Landing missing from storage - fall through to the homepage.
+  }
   res.type("html").send(fs.readFileSync(path.join(__dirname, "index.html"), "utf8"));
 });
 
@@ -280,12 +309,7 @@ app.get("/s/:name", async (req, res) => {
   const notFound = () =>
     res.status(404).send(`<!doctype html><html><head><meta charset="utf-8"><title>Site not found - Mani Mode Hosting</title><style>body{font-family:system-ui;background:#0b0f17;color:#e5e7eb;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.box{text-align:center}a{color:#38bdf8}</style></head><body><div class="box"><h1>404 - Site not found</h1><p>No site named <b>${name.replace(/</g, "&lt;")}</b> is deployed here.</p><p><a href="/">Deploy it on Mani Mode Hosting</a></p></div></body></html>`);
   if (!NAME_RE.test(name)) return notFound();
-  const idx = await store.getIndex();
-  const meta = idx[name];
-  if (!meta) return notFound();
-  const html = await store.getSite(name, meta.updatedAt);
-  if (html == null) return notFound();
-  res.type("html").send(html);
+  if (!(await sendHostedSite(res, name))) return notFound();
 });
 
 // On Vercel the app is used as a serverless function (no listen);
