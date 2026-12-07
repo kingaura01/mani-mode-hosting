@@ -112,6 +112,13 @@ const store = {
       cacheControlMaxAge: 60,
     });
   },
+  async deleteSite(name) {
+    if (!USE_BLOB) {
+      fs.rmSync(siteFile(name), { force: true });
+      return;
+    }
+    await blob.del(sitePath(name));
+  },
 };
 
 /* ------------------------------ App setup -------------------------------- */
@@ -286,6 +293,45 @@ app.post("/api/deploy", deployLimiter, async (req, res) => {
       updated: Boolean(existing),
       editKey: newKey, // null on updates; shown once on first deploy
       message: existing ? "Site updated successfully." : "Deployment successful! Save your edit key - you will need it to update this site later.",
+    });
+  } catch (e) {
+    return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
+  }
+});
+
+app.post("/api/delete", deployLimiter, async (req, res) => {
+  const name = String((req.body && req.body.name) || "").toLowerCase().trim();
+  const editKey = (req.body && req.body.editKey) || "";
+
+  if (!NAME_RE.test(name)) {
+    return res.status(400).json({ status: false, error: "Invalid site name. Use 3-31 characters: lowercase letters, numbers and dashes." });
+  }
+  if (RESERVED.has(name)) {
+    return res.status(400).json({ status: false, error: "This site name is reserved. Please choose another." });
+  }
+
+  try {
+    const idx = await store.getIndex();
+    const existing = idx[name];
+
+    if (!existing) {
+      return res.status(404).json({ status: false, error: "No site with this name is deployed here." });
+    }
+
+    // Deleting a site requires its edit key - the same check as updating.
+    if (!editKey || hashKey(editKey) !== existing.keyHash) {
+      return res.status(403).json({ status: false, error: "Wrong edit key. To delete this site, provide the edit key you received when it was first deployed.", needsKey: true });
+    }
+
+    await store.deleteSite(name);
+    delete idx[name];
+    await store.saveIndex(idx);
+
+    return res.json({
+      status: true,
+      Developer: DEVELOPER,
+      name,
+      message: "Site deleted successfully.",
     });
   } catch (e) {
     return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });

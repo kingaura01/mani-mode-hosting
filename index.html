@@ -27,6 +27,10 @@
   .btn:hover { background:#273449; }
   .btn.primary { width:100%; padding:15px; font-size:16px; color:#fff; background:linear-gradient(90deg,#2563eb,#7c3aed); margin-top:18px; }
   .btn.primary:disabled { opacity:.55; cursor:wait; }
+  .btn.danger { background:#7f1d1d; color:#fecaca; }
+  .btn.danger:hover { background:#991b1b; }
+  .btn.danger.armed { background:#dc2626; color:#fff; }
+  .btn.danger:disabled { opacity:.55; cursor:wait; }
   .hint { font-size:12.5px; color:#94a3b8; margin-top:6px; min-height:16px; }
   .hint.ok { color:#34d399; } .hint.bad { color:#f87171; }
   .success { display:none; border-color:#065f46; background:#0d1f1a; }
@@ -102,6 +106,20 @@
       Your <b>edit key</b>: <code id="editKeyText"></code><br>
       Save it! You will need this key to update this site later. (It is also saved in this browser for this site name.)
     </div>
+  </div>
+
+  <div class="card">
+    <label>Delete a site</label>
+    <div class="hint">Permanently remove one of your sites. You need the site name and the edit key you received when it was first deployed.</div>
+
+    <label for="delname">Site Name / ID</label>
+    <input type="text" id="delname" placeholder="my-awesome-site" autocomplete="off" spellcheck="false">
+
+    <label for="delkey">Edit key</label>
+    <input type="text" id="delkey" placeholder="Paste your edit key" autocomplete="off" spellcheck="false">
+
+    <button class="btn danger" id="delBtn" type="button" style="margin-top:14px">DELETE SITE</button>
+    <div class="hint" id="delMsg"></div>
   </div>
 
   <div class="card">
@@ -219,6 +237,57 @@ $("deployBtn").addEventListener("click", async () => {
 
 $("copyBtn").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("liveUrl").value); $("copyBtn").textContent = "COPIED!"; setTimeout(() => $("copyBtn").textContent = "COPY URL", 1500); } catch {}
+});
+
+$("delname").addEventListener("input", () => {
+  const name = $("delname").value.toLowerCase().trim();
+  $("delname").value = name;
+  const saved = localStorage.getItem("mmh_key_" + name);
+  if (saved) $("delkey").value = saved;
+});
+
+// Two-step delete: the first click only arms the button, the second click
+// (within 6 seconds) actually deletes - so it cannot fire by accident.
+let delArmed = false, delArmTimer = null;
+$("delBtn").addEventListener("click", async () => {
+  const btn = $("delBtn"), msg = $("delMsg");
+  const name = $("delname").value.toLowerCase().trim();
+  const key = $("delkey").value.trim();
+  msg.className = "hint"; msg.textContent = "";
+  if (!name) { msg.className = "hint bad"; msg.textContent = "Enter the site name first."; return; }
+  if (!key) { msg.className = "hint bad"; msg.textContent = "Enter the site's edit key first."; return; }
+  if (!delArmed) {
+    delArmed = true;
+    btn.classList.add("armed");
+    btn.textContent = "ARE YOU SURE? CLICK AGAIN TO DELETE";
+    msg.className = "hint bad";
+    msg.textContent = "This permanently deletes /s/" + name + " - its page will stop working and this cannot be undone.";
+    clearTimeout(delArmTimer);
+    delArmTimer = setTimeout(() => { delArmed = false; btn.classList.remove("armed"); btn.textContent = "DELETE SITE"; }, 6000);
+    return;
+  }
+  clearTimeout(delArmTimer);
+  delArmed = false;
+  btn.disabled = true; btn.textContent = "Deleting...";
+  try {
+    const r = await fetch("/api/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, editKey: key })
+    });
+    const d = await r.json();
+    if (!d.status) throw new Error(d.error || "Delete failed.");
+    msg.className = "hint ok";
+    msg.textContent = "Site /s/" + name + " deleted successfully.";
+    localStorage.removeItem("mmh_key_" + name);
+    $("delname").value = ""; $("delkey").value = "";
+    loadRecent();
+  } catch (e) {
+    msg.className = "hint bad";
+    msg.textContent = e.message;
+  } finally {
+    btn.disabled = false; btn.classList.remove("armed"); btn.textContent = "DELETE SITE";
+  }
 });
 
 async function loadRecent() {
