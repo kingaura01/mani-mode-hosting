@@ -345,9 +345,14 @@ app.post("/api/delete", deployLimiter, async (req, res) => {
 // favicon stay on play.manimode.site.
 async function sendBlobFile(res, blobPath, contentType, downloadName) {
   if (!USE_BLOB) return res.status(404).json({ status: false, error: "Not available." });
+  let info;
   try {
-    const info = await blob.head(blobPath);
-    if (!info) return res.status(404).json({ status: false, error: "File not found." });
+    info = await blob.head(blobPath);
+  } catch {
+    return res.status(404).json({ status: false, error: "File not found." });
+  }
+  if (!info) return res.status(404).json({ status: false, error: "File not found." });
+  try {
     const r = await fetch(info.url);
     if (!r.ok) return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
     const buf = Buffer.from(await r.arrayBuffer());
@@ -369,70 +374,6 @@ app.get("/mani-mini-city-icon.png", (req, res) =>
 
 app.get("/favicon.ico", (req, res) =>
   sendBlobFile(res, "assets/mani-mini-city-icon.png", "image/png", null));
-
-
-// TEMPORARY owner update endpoint (added 2026-12-15, owner-approved).
-// The hosted-site edit keys for mani-gta / mani-gta-play were lost, so the
-// owner authorised a one-time update through the codebase instead. Guarded
-// by a long random token (only its SHA-256 hash is in code) and limited to
-// those two sites plus the APK/icon files. REMOVE after the update is done.
-const OWNER_UPDATE_HASH = "d0f8e623fe77908d7003afcf7a28e34525b07d6c73b5b4ef2ebcfa038c57e955";
-app.post("/api/owner-update", deployLimiter, async (req, res) => {
-  const token = String(req.get("x-owner-token") || "");
-  const given = Buffer.from(hashKey(token), "hex");
-  const expected = Buffer.from(OWNER_UPDATE_HASH, "hex");
-  if (!token || given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
-    return res.status(403).json({ status: false, error: "Forbidden." });
-  }
-  try {
-    const action = req.body && req.body.action;
-    if (action === "putSite") {
-      const name = String(req.body.name || "");
-      if (!["mani-gta", "mani-gta-play"].includes(name)) {
-        return res.status(400).json({ status: false, error: "Site not allowed." });
-      }
-      const html = req.body.html;
-      if (typeof html !== "string" || !html.trim() || Buffer.byteLength(html, "utf8") > MAX_HTML_BYTES) {
-        return res.status(400).json({ status: false, error: "Bad HTML." });
-      }
-      const idx = await store.getIndex();
-      const existing = idx[name];
-      if (!existing) return res.status(404).json({ status: false, error: "Site not found." });
-      await store.putSite(name, html);
-      idx[name] = {
-        createdAt: existing.createdAt,
-        updatedAt: new Date().toISOString(),
-        size: Buffer.byteLength(html, "utf8"),
-        keyHash: existing.keyHash,
-      };
-      await store.saveIndex(idx);
-      return res.json({ status: true, name, size: idx[name].size, updatedAt: idx[name].updatedAt });
-    }
-    if (action === "putBlob") {
-      const allowed = {
-        "downloads/mani-mini-city.apk": "application/vnd.android.package-archive",
-        "assets/mani-mini-city-icon.png": "image/png",
-      };
-      const p = String(req.body.path || "");
-      if (!allowed[p]) return res.status(400).json({ status: false, error: "Path not allowed." });
-      const buf = Buffer.from(String(req.body.base64 || ""), "base64");
-      if (!buf.length || buf.length > 2 * 1024 * 1024) {
-        return res.status(400).json({ status: false, error: "Bad file." });
-      }
-      await blob.put(p, buf, {
-        access: "public",
-        contentType: allowed[p],
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        cacheControlMaxAge: 3600,
-      });
-      return res.json({ status: true, path: p, size: buf.length });
-    }
-    return res.status(400).json({ status: false, error: "Unknown action." });
-  } catch (e) {
-    return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
-  }
-});
 
 app.get("/api/sites", async (req, res) => {
   // Public list is deliberately minimal: only the latest few site names and
