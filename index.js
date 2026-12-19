@@ -223,7 +223,8 @@ const GAME_DOMAIN = "play.manimode.site";
 const GAME_LANDING_SITE = "mani-gta";
 
 app.get("/", async (req, res) => {
-  if (String(req.hostname || "").toLowerCase() === GAME_DOMAIN) {
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || req.hostname || "").toLowerCase().split(":")[0];
+  if (host === GAME_DOMAIN || host.endsWith(".manimode.site")) {
     // Match /s/ serving exactly: the app-page security headers above are
     // not applied to hosted sites.
     res.removeHeader("X-Content-Type-Options");
