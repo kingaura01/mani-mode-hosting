@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANI MINI CITY — Free Open World Browser Game | Mani Developer</title>
+<meta name="description" content="Play MANI MINI CITY, a free 3D open-world browser game by Mani Developer. Explore the city, drive vehicles and complete missions on Android, laptop and desktop. Play instantly, no download or subscription.">
+<meta name="google-site-verification" content="t6QFNhmlKN5_v_zEWtDKSHYhn3a2BNGHMb8TWRaq2W4">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://play.manimode.site/s/mani-gta">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="MANI MINI CITY — Free Open World Browser Game | Mani Developer">
+<meta property="og:description" content="Play MANI MINI CITY, a free 3D open-world browser game by Mani Developer. Explore the city, drive vehicles and complete missions on Android, laptop and desktop. Play instantly, no download or subscription.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://play.manimode.site/s/mani-gta">
+<meta property="og:site_name" content="MANI MINI CITY">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MANI MINI CITY — Free Open World Browser Game | Mani Developer">
+<meta name="twitter:description" content="Play MANI MINI CITY, a free 3D open-world browser game by Mani Developer. Explore the city, drive vehicles and complete missions on Android, laptop and desktop. Play instantly, no download or subscription.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "@id": "https://play.manimode.site/s/mani-gta-play#game",
+      "name": "MANI MINI CITY",
+      "url": "https://play.manimode.site/s/mani-gta-play",
+      "description": "Play MANI MINI CITY, a free 3D open-world browser game by Mani Developer. Explore the city, drive vehicles and complete missions on Android, laptop and desktop. Play instantly, no download or subscription.",
+      "genre": ["Open World", "Driving", "Action"],
+      "gamePlatform": ["Android", "Web Browser", "PC"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any (web browser)",
+      "author": { "@id": "https://play.manimode.site/s/mani-gta#developer" },
+      "publisher": { "@id": "https://play.manimode.site/s/mani-gta#developer" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://play.manimode.site/s/mani-gta#developer",
+      "name": "Mani Developer",
+      "url": "https://play.manimode.site/s/mani-gta"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://play.manimode.site/s/mani-gta#website",
+      "name": "MANI MINI CITY",
+      "url": "https://play.manimode.site/s/mani-gta",
+      "publisher": { "@id": "https://play.manimode.site/s/mani-gta#developer" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://play.manimode.site/s/mani-gta#webpage",
+      "url": "https://play.manimode.site/s/mani-gta",
+      "name": "MANI MINI CITY — Free Open World Browser Game | Mani Developer",
+      "description": "Play MANI MINI CITY, a free 3D open-world browser game by Mani Developer. Explore the city, drive vehicles and complete missions on Android, laptop and desktop. Play instantly, no download or subscription.",
+      "isPartOf": { "@id": "https://play.manimode.site/s/mani-gta#website" },
+      "about": { "@id": "https://play.manimode.site/s/mani-gta-play#game" }
+    }
+  ]
+}
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#0a0e0a; --panel:#11160f; --panel2:#161d13; --line:#26331f;
+    --green:#76b900; --green2:#9be315; --orange:#ff8a1e; --orange2:#ffb35c;
+    --gold:#f5c518; --text:#eef3e6; --muted:#9fb08d;
+  }
+  body{ background:var(--bg); color:var(--text); font-family:'Segoe UI',Arial,Helvetica,sans-serif; overflow-x:hidden; }
+  a{ color:var(--green2); text-decoration:none; }
+  .wrap{ max-width:1100px; margin:0 auto; padding:0 18px; }
+
+  /* ===== Header ===== */
+  header{ position:sticky; top:0; z-index:50; background:rgba(10,14,10,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .nav{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
+  .logo{ font-size:22px; font-weight:900; letter-spacing:1px; }
+  .logo .m{ color:var(--green2); }
+  .logo .tag{ display:block; font-size:10px; font-weight:600; color:var(--muted); letter-spacing:3px; }
+  .nav nav a{ margin-left:16px; font-size:14px; color:var(--text); opacity:.85; }
+  .nav nav a:hover{ color:var(--green2); opacity:1; }
+  @media (max-width:640px){ .nav nav a{ margin-left:10px; font-size:13px; } }
+
+  /* ===== Hero ===== */
+  .hero{ position:relative; text-align:center; padding:76px 18px 60px; background:
+    radial-gradient(900px 420px at 50% -80px, rgba(118,185,0,.28), transparent 60%),
+    linear-gradient(180deg,#0d130a 0%, #0a0e0a 100%); border-bottom:1px solid var(--line); }
+  .badge{ display:inline-block; border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:7px 18px; font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; background:rgba(245,197,24,.07); }
+  .hero h1{ font-size:clamp(46px,9vw,94px); font-weight:900; line-height:.98; margin:18px 0 8px; text-transform:uppercase; }
+  .hero h1 .v{ color:var(--green2); }
+  .hero h1 .h1sub{ display:block; font-size:clamp(14px,2.6vw,23px); font-weight:800; letter-spacing:4px; color:var(--gold); margin-top:14px; }
+  .playlink{ margin-top:18px; font-size:16px; font-weight:800; }
+  .playlink a{ color:var(--gold); text-decoration:underline; }
+  .hero p{ color:var(--muted); max-width:660px; margin:10px auto 30px; font-size:17px; line-height:1.55; }
+  .play-btns{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn{ cursor:pointer; border:none; border-radius:10px; padding:16px 34px; font-size:17px; font-weight:800; letter-spacing:.5px; transition:.15s; font-family:inherit; }
+  .btn-story{ background:linear-gradient(180deg,var(--green2),var(--green)); color:#0c1206; box-shadow:0 8px 28px rgba(118,185,0,.35); }
+  .btn-story:hover{ transform:translateY(-2px); }
+  .btn-sandbox{ background:linear-gradient(180deg,var(--orange2),var(--orange)); color:#1c0f00; box-shadow:0 8px 28px rgba(255,138,30,.30); }
+  .btn-sandbox:hover{ transform:translateY(-2px); }
+  .hero .note{ margin-top:16px; font-size:13px; color:var(--muted); }
+
+  /* ===== Cinematic hero backdrop (skyline drift + glow + fade-in) ===== */
+  .hero{ overflow:hidden; }
+  .hero::before{ content:''; position:absolute; left:0; right:0; bottom:0; height:150px; z-index:0; opacity:.9; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120'%3E%3Cpath fill='%2305070a' d='M0,120 L0,70 L40,70 L40,50 L70,50 L70,85 L105,85 L105,38 L140,38 L140,66 L175,66 L175,28 L215,28 L215,78 L250,78 L250,55 L290,55 L290,90 L330,90 L330,42 L365,42 L365,70 L400,70 L400,33 L440,33 L440,80 L480,80 L480,58 L520,58 L520,88 L560,88 L560,64 L600,64 L600,120 Z'/%3E%3Cg fill='%23f5c518' opacity='0.85'%3E%3Crect x='115' y='48' width='4' height='6'/%3E%3Crect x='185' y='40' width='4' height='6'/%3E%3Crect x='340' y='52' width='4' height='6'/%3E%3Crect x='410' y='44' width='4' height='6'/%3E%3Crect x='490' y='66' width='4' height='6'/%3E%3Crect x='55' y='58' width='4' height='6'/%3E%3C/g%3E%3Cg fill='%239be315' opacity='0.8'%3E%3Crect x='122' y='62' width='4' height='6'/%3E%3Crect x='262' y='64' width='4' height='6'/%3E%3Crect x='352' y='66' width='4' height='6'/%3E%3C/g%3E%3C/svg%3E") repeat-x bottom center; background-size:auto 150px; animation:skyDrift 70s linear infinite alternate; }
+  .hero::after{ content:''; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(700px 300px at 50% 0%, rgba(245,197,24,.14), transparent 60%); animation:glowPulse 9s ease-in-out infinite alternate; }
+  .hero .wrap{ position:relative; z-index:2; }
+  @keyframes skyDrift{ from{ background-position:0 bottom; } to{ background-position:-600px bottom; } }
+  @keyframes glowPulse{ from{ opacity:.55; } to{ opacity:1; } }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+  .hero .badge{ animation:fadeUp .8s ease both; }
+  .hero h1{ animation:fadeUp 1s ease .12s both; }
+  .hero p{ animation:fadeUp 1s ease .24s both; }
+  .hero .play-btns{ animation:fadeUp 1s ease .36s both; }
+  @media (prefers-reduced-motion: reduce){ .hero::before, .hero::after, .hero .badge, .hero h1, .hero p, .hero .play-btns{ animation:none; } }
+  .stats{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:38px; }
+  .stat{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 20px; min-width:150px; }
+  .stat b{ display:block; font-size:20px; color:var(--green2); }
+  .stat span{ font-size:12px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+
+  /* ===== Config bar + panel ===== */
+  .cfgbar{ margin-top:34px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .cfgbar .t{ font-weight:900; letter-spacing:1.5px; font-size:15px; text-transform:uppercase; }
+  .cfgbar .t small{ display:block; color:var(--muted); font-weight:600; letter-spacing:.3px; text-transform:none; font-size:12.5px; margin-top:3px; }
+  .btn-config{ background:var(--panel2); color:var(--text); border:2px solid var(--green); padding:11px 26px; font-size:14px; border-radius:9px; }
+  .btn-config:hover{ background:rgba(118,185,0,.14); }
+  #configPanel{ display:none; margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; text-align:left; }
+  #configPanel.open{ display:block; }
+  .pgroup{ margin-bottom:20px; }
+  .pgroup label{ display:block; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:9px; font-weight:700; }
+  .pills{ display:flex; gap:8px; flex-wrap:wrap; }
+  .pill{ cursor:pointer; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:999px; padding:10px 18px; font-size:14px; font-weight:700; font-family:inherit; transition:.12s; }
+  .pill:hover{ border-color:var(--green); }
+  .pill.sel{ background:var(--green); border-color:var(--green); color:#0c1206; }
+  .cfgrow{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:4px; }
+  .btn-small{ padding:11px 22px; font-size:14px; border-radius:9px; }
+  #presetInfo{ font-size:13px; color:var(--gold); }
+
+  /* ===== Sections ===== */
+  section{ padding:56px 0 8px; }
+  h2{ font-size:30px; font-weight:900; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  h2 .g{ color:var(--green2); }
+  .sub{ color:var(--muted); margin-bottom:26px; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .card .ic{ font-size:30px; margin-bottom:10px; }
+  .card h3{ font-size:17px; margin-bottom:7px; }
+  .card p{ color:var(--muted); font-size:14px; line-height:1.55; }
+  .steps{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; counter-reset:step; }
+  .step{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; position:relative; }
+  .step .n{ font-size:34px; font-weight:900; color:var(--green); opacity:.85; line-height:1; }
+  .step h3{ font-size:16px; margin:10px 0 6px; }
+  .step p{ color:var(--muted); font-size:14px; line-height:1.55; }
+
+  /* ===== Controls ===== */
+  .tabs{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .tab{ cursor:pointer; background:var(--panel); border:1px solid var(--line); color:var(--text); padding:10px 20px; border-radius:999px; font-weight:700; font-size:14px; font-family:inherit; }
+  .tab.active{ background:var(--green); color:#0c1206; border-color:var(--green); }
+  .tabpage{ display:none; }
+  .tabpage.active{ display:block; }
+  table{ width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  td{ padding:12px 16px; border-bottom:1px solid var(--line); font-size:15px; }
+  tr:last-child td{ border-bottom:none; }
+  td.k{ text-align:right; color:var(--green2); font-weight:700; white-space:nowrap; }
+
+  /* ===== FAQ ===== */
+  .faq{ background:var(--panel); border:1px solid var(--line); border-radius:14px; margin-bottom:12px; overflow:hidden; }
+  .faq button{ width:100%; text-align:left; background:none; border:none; color:var(--text); font-size:16px; font-weight:700; padding:18px 20px; cursor:pointer; font-family:inherit; }
+  .faq .a{ display:none; padding:0 20px 18px; color:var(--muted); line-height:1.6; font-size:15px; }
+  .faq.open .a{ display:block; }
+
+  /* ===== Footer / modals ===== */
+  footer{ margin-top:60px; border-top:1px solid var(--line); padding:28px 0 40px; text-align:center; color:var(--muted); font-size:14px; }
+  footer .brand{ color:var(--text); font-weight:800; font-size:16px; }
+  footer .disc{ max-width:720px; margin:12px auto 0; font-size:12.5px; line-height:1.6; }
+  .modal{ position:fixed; inset:0; background:rgba(0,0,0,.74); display:none; align-items:center; justify-content:center; z-index:99; padding:18px; }
+  .modal.open{ display:flex; }
+  .modal .box{ background:var(--panel2); border:1px solid var(--green); border-radius:18px; max-width:440px; width:100%; padding:30px; text-align:center; }
+  .modal h3{ font-size:22px; margin-bottom:10px; }
+  .modal p{ color:var(--muted); line-height:1.6; font-size:15px; text-align:left; }
+  .modal p.c{ text-align:center; }
+  .modal ul{ color:var(--muted); line-height:1.7; font-size:15px; text-align:left; margin:10px 0 4px 20px; }
+  .modal .mrow{ display:flex; gap:10px; justify-content:center; margin-top:22px; flex-wrap:wrap; }
+  .btn-ghost{ background:transparent; color:var(--text); border:2px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--muted); }
+  .age{ font-size:44px; font-weight:900; color:#ff5252; border:3px solid #ff5252; border-radius:50%; width:86px; height:86px; line-height:80px; margin:0 auto 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="m">MANI</span> MINI CITY<span class="tag">BY MANI DEVELOPER</span></div>
+    <nav>
+      <a href="#get">What You Get</a>
+      <a href="#controls">Controls</a>
+      <a href="#howto">How to Play</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="badge">100% FREE · Free Browser Game · No Install</span>
+    <h1>MANI <span class="v">MINI CITY</span><span class="h1sub">Free Open World Browser Game</span></h1>
+    <p>A free 3D open-world browser game set in a pocket-sized city that lives entirely in your browser tab. Explore the city on foot, grab a car and chase checkpoints, dodge the cops — an open world driving game and a city exploration game in one, and your progress saves itself. Built for Android phones first, and completely free: no downloads, no subscription, nothing to pay, ever.</p>
+    <div class="play-btns">
+      <button class="btn btn-story" onclick="launchGame('story')">▶ &nbsp;PLAY STORY MODE</button>
+      <button class="btn btn-sandbox" onclick="launchGame('sandbox')">🎮 &nbsp;PLAY SANDBOX</button>
+      <a class="btn btn-sandbox" href="/download/mani-mini-city.apk" style="text-decoration:none">⬇ DOWNLOAD APK</a>
+    </div>
+    <p class="playlink"><a href="https://play.manimode.site/s/mani-gta-play" target="_blank" rel="noopener">▶ Play MANI MINI CITY — Free Open World Browser Game</a></p>
+    <div class="note">Set your graphics below, hit play, and you are in — the whole game loads in seconds.</div>
+    <div class="stats">
+      <div class="stat"><b>0 MB</b><span>Downloads</span></div>
+      <div class="stat"><b>Seconds</b><span>To First Drive</span></div>
+      <div class="stat"><b>3 Ways</b><span>Keyboard · Touch · Pad</span></div>
+      <div class="stat"><b>F4</b><span>Trainer Menu</span></div>
+    </div>
+
+    <div class="cfgbar">
+      <div class="t">⚙ Graphics &amp; Performance Setup
+        <small>Tune the game for your device before you launch — or let auto-calibrate handle it.</small>
+      </div>
+      <button class="btn btn-config" id="configBtn" onclick="toggleConfig()">CONFIG ▾</button>
+    </div>
+    <div id="configPanel">
+      <div class="pgroup" data-key="fps">
+        <label>FPS Target</label>
+        <div class="pills">
+          <button class="pill" data-val="60">60 · Smooth</button>
+          <button class="pill" data-val="30">30 · Cool-Battery</button>
+          <button class="pill" data-val="24">24 · Power Save</button>
+        </div>
+      </div>
+      <div class="pgroup" data-key="low">
+        <label>Memory Profile</label>
+        <div class="pills">
+          <button class="pill" data-val="0">Standard</button>
+          <button class="pill" data-val="auto">Auto Detect</button>
+          <button class="pill" data-val="1">Low Memory</button>
+        </div>
+      </div>
+      <div class="pgroup" data-key="scale">
+        <label>Render Scale</label>
+        <div class="pills">
+          <button class="pill" data-val="1">1.0x · Native</button>
+          <button class="pill" data-val="0.75">0.75x · Balanced</button>
+          <button class="pill" data-val="0.5">0.5x · Max Performance</button>
+        </div>
+      </div>
+      <div class="pgroup" data-key="shadows">
+        <label>Dynamic Shadows</label>
+        <div class="pills">
+          <button class="pill" data-val="1">Enabled</button>
+          <button class="pill" data-val="0">Disabled</button>
+        </div>
+      </div>
+      <div class="cfgrow">
+        <button class="btn btn-story btn-small" onclick="autoCalibrate()">✨ AUTO-CALIBRATE</button>
+        <span id="presetInfo"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="get">
+    <h2>What <span class="g">You Get</span></h2>
+    <p class="sub">Three ways to play this free 3D city game, all in one tiny page.</p>
+    <div class="cards">
+      <div class="card"><div class="ic">🏁</div><h3>Story Mode</h3><p>A checkpoint tour across Mini City. Race the gold pillars on foot or behind the wheel, earn $250 a stop, and beat your best time — progress is saved for your next visit.</p></div>
+      <div class="card"><div class="ic">🌆</div><h3>Free Roam Sandbox</h3><p>No timers, no rules. Walk the blocks, steal a cruise through traffic, switch day to night, and see how many wanted stars you can collect before the cops box you in. It is a GTA-style browser game at heart — free-roam city chaos in an original city, minus the download.</p></div>
+      <div class="card"><div class="ic">🛠️</div><h3>Trainer &amp; Mods</h3><p>Press F4 in game for the built-in trainer: spawn sports, muscle, taxi and cruiser cars in your colour, heal up, clear your wanted level, jump the clock, or teleport across town.</p></div>
+    </div>
+  </section>
+
+  <section id="howto">
+    <h2>How to <span class="g">Play</span></h2>
+    <p class="sub">From this page to driving in four steps.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Pick a Mode &amp; Preset</h3><p>Choose Story or Sandbox, then tap CONFIG to set FPS, memory, render scale and shadows — or hit AUTO-CALIBRATE and let the page size up your device.</p></div>
+      <div class="step"><div class="n">2</div><h3>Press Play &amp; Confirm</h3><p>Read the quick first-load note, confirm you are 18 or older, and the game opens in a new tab with your settings already applied.</p></div>
+      <div class="step"><div class="n">3</div><h3>Give It a Few Seconds</h3><p>The city builds itself right in the tab — streets, traffic, cops and all. When the counter hits 100%, click to play and your mouse is captured for looking around.</p></div>
+      <div class="step"><div class="n">4</div><h3>Drive, Run, Explore</h3><p>WASD to move, E to hop into a car, F4 for the trainer. On a phone, use the joystick and on-screen buttons — landscape feels best.</p></div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>Controls <span class="g">Guide</span></h2>
+    <p class="sub">Every input, on every device.</p>
+    <div class="tabs">
+      <button class="tab active" onclick="switchControlTab('pc',this)">⌨️ Keyboard</button>
+      <button class="tab" onclick="switchControlTab('mobile',this)">📱 Mobile / Touch</button>
+      <button class="tab" onclick="switchControlTab('gamepad',this)">🎮 Gamepad</button>
+    </div>
+    <div class="tabpage active" id="tab-pc">
+      <table>
+        <tr><td>Move / Drive · Steer</td><td class="k">W A S D · Arrow Keys</td></tr>
+        <tr><td>Look Around</td><td class="k">Mouse</td></tr>
+        <tr><td>Jump (on foot) · Handbrake Drift (in car)</td><td class="k">Space</td></tr>
+        <tr><td>Sprint (on foot) · Brake (in car)</td><td class="k">Shift · S</td></tr>
+        <tr><td>Enter / Exit Vehicle</td><td class="k">E</td></tr>
+        <tr><td>Headlights · Reset Car · Day/Night</td><td class="k">L · R · T</td></tr>
+        <tr><td>Camera Views</td><td class="k">C</td></tr>
+        <tr><td>Trainer Menu</td><td class="k">F4 / F8</td></tr>
+        <tr><td>Objectives &amp; Help Bar</td><td class="k">Tab</td></tr>
+        <tr><td>Sound On / Off</td><td class="k">M</td></tr>
+        <tr><td>Pause Menu</td><td class="k">Esc / P</td></tr>
+      </table>
+    </div>
+    <div class="tabpage" id="tab-mobile">
+      <table>
+        <tr><td>Move &amp; Steer</td><td class="k">Left Virtual Joystick</td></tr>
+        <tr><td>Look Around</td><td class="k">Drag Right Side of Screen</td></tr>
+        <tr><td>Enter / Exit Car</td><td class="k">ENTER Button</td></tr>
+        <tr><td>Jump (on foot) · Drift (in car)</td><td class="k">JUMP Button</td></tr>
+        <tr><td>Sprint (on foot) · Brake (in car)</td><td class="k">SPRINT Button</td></tr>
+        <tr><td>Trainer Menu</td><td class="k">MENU Button</td></tr>
+        <tr><td>Best Experience</td><td class="k">Landscape + Wi-Fi</td></tr>
+      </table>
+    </div>
+    <div class="tabpage" id="tab-gamepad">
+      <table>
+        <tr><td>Move &amp; Steer</td><td class="k">Left Stick</td></tr>
+        <tr><td>Camera</td><td class="k">Right Stick</td></tr>
+        <tr><td>Jump · Enter / Exit Car</td><td class="k">A</td></tr>
+        <tr><td>Sprint · Handbrake</td><td class="k">X</td></tr>
+        <tr><td>Camera View</td><td class="k">Y</td></tr>
+        <tr><td>Accelerate / Brake</td><td class="k">RT / LT</td></tr>
+        <tr><td>Pause</td><td class="k">Start</td></tr>
+        <tr><td>Supported</td><td class="k">Most Bluetooth &amp; USB Gamepads</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently Asked <span class="g">Questions</span></h2>
+    <p class="sub">Quick answers before you jump in.</p>
+    <div class="faq"><button onclick="toggleFaq(this)">Is it really free? What do I have to install?</button>
+      <div class="a">Yes — it is completely free and there is nothing to install. MANI MINI CITY is a free open world browser game built by Mani Developer; the entire game is one small web page that runs right in the browser — on your Android phone or tablet, and on laptop and desktop browsers too. No subscription, no premium membership, no payment — free means free.</div></div>
+    <div class="faq"><button onclick="toggleFaq(this)">Will it run on my phone?</button>
+      <div class="a">If your phone can open a modern browser, almost certainly yes. For the smoothest ride, tap CONFIG, choose Low Memory and 0.75x or 0.5x render scale, turn shadows off, and play in landscape. Touch controls appear automatically.</div></div>
+    <div class="faq"><button onclick="toggleFaq(this)">Where does my progress go?</button>
+      <div class="a">Your cash, your graphics settings and your Story Mode checkpoint progress are stored in your own browser (local storage) on this device. Come back later and the game picks up where you left off — clear your browser data and it starts fresh.</div></div>
+    <div class="faq"><button onclick="toggleFaq(this)">The game feels slow or choppy — help?</button>
+      <div class="a">Drop the FPS target to 30, set render scale to 0.5x, disable dynamic shadows and pick the Low Memory profile, then relaunch. Closing other heavy tabs helps too — the game shares your browser with everything else you have open.</div></div>
+  </section>
+
+  <section id="about">
+    <h2>About <span class="g">MANI MINI CITY</span></h2>
+    <p class="sub">A free browser game by Mani Developer.</p>
+    <div class="card">
+      <p style="color:var(--muted);font-size:15px;line-height:1.65">MANI MINI CITY is a <b style="color:var(--text)">Free Browser Game</b> created by <b style="color:var(--text)">Mani Developer</b>. It is <b style="color:var(--text)">completely free to play on all supported platforms</b> — Android mobile browsers and laptop and desktop browsers alike. No subscription, no premium membership, and no payment of any kind is required to play, anywhere. It runs right in your browser, so there is nothing to download and nothing to install. Just open the page, press play, and drive. Whether you play it as a free mobile browser game on your phone or a free PC browser game on your laptop, it is the same complete city exploration game — free forever.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">MANI MINI CITY</div>
+    <p>Developed by <b>Mani Developer</b> · A free browser game — a tiny city in a browser tab.</p>
+    <p style="margin-top:8px"><a href="https://whatsapp.com/channel/0029Vb60cZWI1rcauQ1lpn0Y" target="_blank" rel="noopener">Join the WhatsApp Channel</a></p>
+    <p style="margin-top:8px">Developed by <a href="https://play.manimode.site/s/rana-suleman">Rana Suleman (Mani Mode)</a></p>
+    <p class="disc">MANI MINI CITY is a small original hobby project by Mani Developer, made for fun and shared for free. It is not affiliated with, endorsed by, or connected to any other game company or franchise. Every line of code, every building and every car in the game was made from scratch for this page.</p>
+  </div>
+</footer>
+
+<div class="modal" id="firstModal">
+  <div class="box">
+    <h3>🚀 One Quick Heads-Up</h3>
+    <p>Mini City builds itself inside the game tab, so the first load takes just a few seconds. For the best run:</p>
+    <ul>
+      <li>Keep the game tab open while you play</li>
+      <li>On a phone, Wi-Fi and landscape mode feel best</li>
+      <li>Your cash and progress save automatically on this device</li>
+    </ul>
+    <div class="mrow">
+      <button class="btn btn-ghost" onclick="closeModal('firstModal')">BACK</button>
+      <button class="btn btn-story" onclick="firstContinue()">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ageModal">
+  <div class="box">
+    <div class="age">18+</div>
+    <h3>Age Check</h3>
+    <p class="c">Mini City is a cartoonish sandbox with car chases and comic police pursuits, made for adult players. Please confirm you are 18 or older to enter.</p>
+    <div class="mrow">
+      <button class="btn btn-ghost" onclick="closeModal('ageModal')">LEAVE</button>
+      <button class="btn btn-story" onclick="ageConfirm()">I AM 18+ — ENTER</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var LS_KEY = 'mani-mini-city-settings-v1';
+  var GAME_URL = 'https://play.manimode.site/s/mani-gta-play';
+  var settings = { fps:'60', low:'0', scale:'1', shadows:'1' };
+  var pendingMode = 'sandbox';
+
+  function isMobileDevice(){
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  }
+  function resolvedLow(){
+    if (settings.low !== 'auto') return settings.low;
+    var mem = navigator.deviceMemory || 4;
+    return (isMobileDevice() || mem <= 3) ? '1' : '0';
+  }
+  function refreshPills(){
+    document.querySelectorAll('.pgroup').forEach(function(g){
+      var key = g.getAttribute('data-key');
+      g.querySelectorAll('.pill').forEach(function(p){
+        p.classList.toggle('sel', String(p.getAttribute('data-val')) === String(settings[key]));
+      });
+    });
+  }
+  function saveSettings(msg){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch(e){}
+    if (msg) document.getElementById('presetInfo').textContent = msg;
+  }
+  document.querySelectorAll('.pgroup').forEach(function(g){
+    var key = g.getAttribute('data-key');
+    g.querySelectorAll('.pill').forEach(function(p){
+      p.addEventListener('click', function(){
+        settings[key] = p.getAttribute('data-val');
+        refreshPills();
+        saveSettings('✔ Settings saved on this device.');
+      });
+    });
+  });
+  function toggleConfig(){
+    var p = document.getElementById('configPanel');
+    p.classList.toggle('open');
+    document.getElementById('configBtn').textContent = p.classList.contains('open') ? 'CONFIG ▴' : 'CONFIG ▾';
+  }
+  function autoCalibrate(){
+    var mobile = isMobileDevice();
+    var mem = navigator.deviceMemory || 4;
+    var name;
+    if (mobile || mem <= 3){ settings = { fps:'30', low:'1', scale:'0.75', shadows:'0' }; name = mobile ? 'Mobile' : 'Low-spec device'; }
+    else if (mem <= 6){ settings = { fps:'60', low:'auto', scale:'0.75', shadows:'1' }; name = 'Mid-range device'; }
+    else { settings = { fps:'60', low:'0', scale:'1', shadows:'1' }; name = 'High-end device'; }
+    refreshPills();
+    saveSettings('Detected: ' + name + ' — preset applied and saved.');
+  }
+  function switchControlTab(name, el){
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.tabpage').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+  function toggleFaq(btn){ btn.parentElement.classList.toggle('open'); }
+  function openModal(id){ document.getElementById(id).classList.add('open'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+  function launchGame(mode){
+    pendingMode = mode;
+    saveSettings(false);
+    openModal('firstModal');
+  }
+  function firstContinue(){
+    closeModal('firstModal');
+    openModal('ageModal');
+  }
+  function ageConfirm(){
+    closeModal('ageModal');
+    var url = GAME_URL + '?mode=' + pendingMode +
+      '&fps=' + encodeURIComponent(settings.fps) +
+      '&low=' + encodeURIComponent(resolvedLow()) +
+      '&scale=' + encodeURIComponent(settings.scale) +
+      '&shadows=' + encodeURIComponent(settings.shadows);
+    window.open(url, '_blank', 'noopener');
+  }
+  (function init(){
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){}
+    if (saved){
+      ['fps','low','scale','shadows'].forEach(function(k){ if (saved[k] !== undefined) settings[k] = String(saved[k]); });
+      document.getElementById('presetInfo').textContent = 'Your saved settings were loaded.';
+    } else {
+      autoCalibrateSilent();
+    }
+    refreshPills();
+  })();
+  function autoCalibrateSilent(){
+    var mobile = isMobileDevice();
+    var mem = navigator.deviceMemory || 4;
+    if (mobile || mem <= 3) settings = { fps:'30', low:'1', scale:'0.75', shadows:'0' };
+    else if (mem <= 6) settings = { fps:'60', low:'auto', scale:'0.75', shadows:'1' };
+  }
+</script>
+</body>
+</html>

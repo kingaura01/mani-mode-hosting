@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mani Mode Simdata — Updated API, Admin & Data Check</title>
+<meta name="description" content="Mani Mode Simdata on Mani Mode Hosting: updated API, private admin panel and data check. Developed by Muhammad Suleman (Mani Mode).">
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b12;color:#e8f0ea}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 48px}
+.badge{display:inline-block;padding:6px 12px;border:1px solid #1f7a4d;border-radius:999px;color:#4ade80;font-size:13px;font-weight:700;letter-spacing:.04em}
+h1{font-size:clamp(32px,7vw,56px);line-height:1.05;margin:16px 0 10px}
+h1 span{color:#22c55e}
+.sub{color:#a7b8ad;font-size:17px;line-height:1.6;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#0d1520;border:1px solid #1c2b3a;border-radius:18px;padding:20px}
+.card h2{margin:0 0 8px;font-size:20px}
+.card p{color:#a7b8ad;line-height:1.55;margin:0 0 16px}
+.btn{display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px}
+.btn.alt{background:#16283a;color:#dbeafe;border:1px solid #2b4a68}
+.status{margin-top:22px;background:#0d1520;border:1px solid #1c2b3a;border-radius:18px;padding:20px}
+.status h2{margin:0 0 12px;font-size:20px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid #1c2b3a;color:#c9d8ce}
+.row:first-of-type{border-top:0}
+.ok{color:#4ade80;font-weight:800}.lock{color:#fbbf24;font-weight:800}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2b4a68;background:#08111c;color:#fff;font-size:16px;margin:6px 0 12px}
+pre{white-space:pre-wrap;word-break:break-word;background:#08111c;border:1px solid #1c2b3a;border-radius:12px;padding:14px;color:#bbf7d0;min-height:54px}
+footer{color:#7d9184;text-align:center;margin-top:30px;font-size:14px}
+a{color:#4ade80}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <span class="badge">MANI MODE HOSTING</span>
+  <h1>Mani Mode <span>Simdata</span></h1>
+  <p class="sub">Simdata updated API, private admin panel and data check — now on your hosting website. Private data opens only after login.</p>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Data API</h2>
+      <p>Jis API mein abhi data add kiya hai, ye wahi hai. Private hai, login ke baghair data show nahi hoga.</p>
+      <a class="btn" href="https://mani-mode-api.vercel.app/api/data">Data API Kholein</a>
+    </article>
+    <article class="card">
+      <h2>Admin Panel</h2>
+      <p>File upload karein, file direct API data mein add ho jayegi. Limit 1 GB.</p>
+      <a class="btn" href="https://mani-mode-api.vercel.app/admin">Admin Panel Kholein</a>
+    </article>
+    <article class="card">
+      <h2>Data Check</h2>
+      <p>Login karke apna uploaded data check karein. Baghair login data show nahi hoga.</p>
+      <a class="btn" href="https://mani-mode-api.vercel.app/check">Data Check Kholein</a>
+    </article>
+    <article class="card">
+      <h2>API Docs</h2>
+      <p>Saare API endpoints aur unka purana format, bilkul waisa hi.</p>
+      <a class="btn alt" href="https://mani-mode-api.vercel.app">API Kholein</a>
+    </article>
+  </section>
+
+  <section class="status">
+    <h2>Live Status</h2>
+    <div class="row"><span>Number Info API</span><span id="apiStatus">Check ho raha hai…</span></div>
+    <div class="row"><span>Private Data</span><span id="dataStatus">Check ho raha hai…</span></div>
+  </section>
+
+  <section class="status">
+    <h2>Number Info Test</h2>
+    <label for="num">Mobile number</label>
+    <input id="num" inputmode="numeric" value="03001234567" autocomplete="off">
+    <button class="btn" id="testBtn" type="button">Check Karein</button>
+    <pre id="out">Result yahan ayega.</pre>
+  </section>
+
+  <footer>Developed by Muhammad Suleman (Mani Mode)</footer>
+</main>
+<script>
+const API = "https://mani-mode-api.vercel.app";
+async function checkStatus(){
+  try{
+    const r = await fetch(API + "/api/tools/number-info?number=03001234567");
+    document.getElementById("apiStatus").innerHTML = r.ok ? '<span class="ok">Live hai</span>' : "Masla hai (" + r.status + ")";
+  }catch(e){ document.getElementById("apiStatus").textContent = "Check nahi ho saka"; }
+  try{
+    const r = await fetch(API + "/api/data");
+    document.getElementById("dataStatus").innerHTML = r.status === 401 ? '<span class="lock">Private hai, login lazmi</span>' : ("Status " + r.status);
+  }catch(e){ document.getElementById("dataStatus").textContent = "Check nahi ho saka"; }
+}
+async function testNumber(){
+  const num = document.getElementById("num").value.trim();
+  const out = document.getElementById("out");
+  out.textContent = "Check ho raha hai…";
+  try{
+    const r = await fetch(API + "/api/tools/number-info?number=" + encodeURIComponent(num));
+    const data = await r.json();
+    out.textContent = JSON.stringify(data, null, 2);
+  }catch(e){ out.textContent = "Result nahi aya. Internet check karke dobara try karein."; }
+}
+document.getElementById("testBtn").addEventListener("click", testNumber);
+checkStatus();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const zlib = require("zlib");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -166,14 +167,46 @@ app.use("/api", apiLimiter);
 
 app.use(express.json({ limit: "3mb" }));
 
+
+// Bundled restore copies: if Blob storage is suspended/unreachable, the
+// MANI MINI CITY landing, game, Simdata and intro pages still serve from
+// the repo so play.manimode.site never falls back to the upload page.
+const BUNDLED_SITES = {
+  "mani-gta": "bundled/mani-gta.html",
+  "simdata": "bundled/simdata.html",
+  "rana-suleman": "bundled/rana-suleman.html",
+};
+function bundledSite(name) {
+  try {
+    if (name === "mani-gta-play") {
+      const b64 = fs.readFileSync(path.join(__dirname, "bundled/mani-gta-play.html.gz.b64"), "utf8");
+      return zlib.gunzipSync(Buffer.from(b64, "base64")).toString("utf8");
+    }
+    const f = BUNDLED_SITES[name];
+    if (!f) return null;
+    return fs.readFileSync(path.join(__dirname, f), "utf8");
+  } catch { return null; }
+}
+function bundledFile(blobPath) {
+  const map = {
+    "downloads/mani-mini-city.apk": "bundled/mani-mini-city.apk.b64",
+    "assets/mani-mini-city-icon.png": "bundled/mani-mini-city-icon.png.b64",
+  };
+  try {
+    const f = map[blobPath];
+    if (!f) return null;
+    return Buffer.from(fs.readFileSync(path.join(__dirname, f), "utf8"), "base64");
+  } catch { return null; }
+}
+
 // Shared hosted-site lookup: the exact storage path /s/<name> uses
 // (index lookup -> per-site fetch with the updatedAt version tag).
 // Returns true when the site was served, false when it does not exist.
 async function sendHostedSite(res, name) {
   const idx = await store.getIndex();
   const meta = idx[name];
-  if (!meta) return false;
-  const html = await store.getSite(name, meta.updatedAt);
+  let html = meta ? await store.getSite(name, meta.updatedAt) : null;
+  if (html == null) html = bundledSite(name);
   if (html == null) return false;
   res.type("html").send(html);
   return true;
@@ -236,7 +269,7 @@ app.get("/api/check", checkLimiter, async (req, res) => {
     return res.json({ ok: false, available: false, reason: "This name is reserved. Please choose another." });
   }
   const idx = await store.getIndex();
-  const taken = Boolean(idx[name]);
+  const taken = Boolean(idx[name]) || Boolean(BUNDLED_SITES[name]) || name === "mani-gta-play";
   return res.json({ ok: true, available: !taken, reason: taken ? "This name is already deployed. If it is yours, deploy again with your edit key to update it." : "Name is available." });
 });
 
@@ -344,25 +377,38 @@ app.post("/api/delete", deployLimiter, async (req, res) => {
 // routes serve them from this domain so the landing page buttons and the
 // favicon stay on play.manimode.site.
 async function sendBlobFile(res, blobPath, contentType, downloadName) {
-  if (!USE_BLOB) return res.status(404).json({ status: false, error: "Not available." });
-  let info;
-  try {
-    info = await blob.head(blobPath);
-  } catch {
-    return res.status(404).json({ status: false, error: "File not found." });
-  }
-  if (!info) return res.status(404).json({ status: false, error: "File not found." });
-  try {
-    const r = await fetch(info.url);
-    if (!r.ok) return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
-    const buf = Buffer.from(await r.arrayBuffer());
+  const sendBuf = (buf) => {
     res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Length", buf.length);
     res.setHeader("Cache-Control", "public, max-age=3600");
     if (downloadName) res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
     return res.send(buf);
+  };
+  if (!USE_BLOB) {
+    const buf = bundledFile(blobPath);
+    return buf ? sendBuf(buf) : res.status(404).json({ status: false, error: "Not available." });
+  }
+  let info;
+  try {
+    info = await blob.head(blobPath);
   } catch {
-    return res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
+    const buf = bundledFile(blobPath);
+    return buf ? sendBuf(buf) : res.status(404).json({ status: false, error: "File not found." });
+  }
+  if (!info) {
+    const buf = bundledFile(blobPath);
+    return buf ? sendBuf(buf) : res.status(404).json({ status: false, error: "File not found." });
+  }
+  try {
+    const r = await fetch(info.url);
+    if (!r.ok) {
+      const buf = bundledFile(blobPath);
+      return buf ? sendBuf(buf) : res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
+    }
+    return sendBuf(Buffer.from(await r.arrayBuffer()));
+  } catch {
+    const buf = bundledFile(blobPath);
+    return buf ? sendBuf(buf) : res.status(502).json({ status: false, error: "Storage is not responding right now. Please try again in a moment." });
   }
 }
 
@@ -379,7 +425,11 @@ app.get("/api/sites", async (req, res) => {
   // Public list is deliberately minimal: only the latest few site names and
   // dates - no sizes or other metadata - so the full catalog cannot be
   // harvested in one call.
-  const idx = await store.getIndex();
+  let idx = {};
+  try { idx = await store.getIndex(); } catch { idx = {}; }
+  for (const n of [...Object.keys(BUNDLED_SITES), "mani-gta-play"]) {
+    if (!idx[n]) idx[n] = { updatedAt: "2026-12-19T00:00:00.000Z" };
+  }
   const sites = Object.entries(idx)
     .map(([name, v]) => ({ name, url: `/s/${name}`, updatedAt: v.updatedAt }))
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
