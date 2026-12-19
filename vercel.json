@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.js" }],
+  "routes": [{ "src": "/(.*)", "dest": "/api/index.js" }],
   "functions": {
     "api/index.js": { "maxDuration": 30, "includeFiles": "{index.html,bundled/**}" }
   }
